@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Notes and Spending Assistant</title>
+
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@n8n/chat@1.41.4/dist/style.css">
+
+<style>
+  /* 1. Colours. Change these to change the whole page. */
+  :root {
+    --ink: #17233d;
+    --ink-soft: #55617a;
+    --paper: #e9eef5;
+    --line: #cbd5e3;
+    --card: #ffffff;
+    --marker: #ffe45c;
+    --marker-soft: #fff6c7;
+
+    /* 2. The same colours, handed to the n8n chat box. */
+    --chat--font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    --chat--color--primary: var(--ink);
+    --chat--color--secondary: var(--ink);
+    --chat--color-typing: var(--ink-soft);
+    --chat--body--background: var(--card);
+    --chat--header--background: var(--card);
+    --chat--header--color: var(--ink);
+    --chat--header--padding: 16px 24px;
+    --chat--header--border-bottom: 1px solid var(--line);
+    --chat--heading--font-size: 1.125rem;
+    --chat--subtitle--font-size: 0.9rem;
+    --chat--subtitle--line-height: 1.4;
+    --chat--messages-list--padding: 24px;
+    --chat--message--font-size: 1rem;
+    --chat--message--padding: 12px 16px;
+    --chat--message--border-radius: 12px;
+    --chat--message--bot--background: var(--paper);
+    --chat--message--bot--color: var(--ink);
+    --chat--message--user--background: var(--marker);
+    --chat--message--user--color: var(--ink);
+    --chat--footer--background: var(--card);
+    --chat--footer--border-top: 1px solid var(--line);
+    --chat--input--padding: 16px 24px;
+    --chat--input--text-color: var(--ink);
+    --chat--input--send--button--color: var(--ink);
+    --chat--input--send--button--color-hover: var(--ink);
+    --chat--input--send--button--background-hover: var(--marker);
+    --chat--textarea--height: 56px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    line-height: 1.5;
+    color: var(--ink);
+    background: var(--paper);
+  }
+
+  /* 3. Layout: help on the left, chat on the right. */
+  .page {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 40px;
+    max-width: 1200px;
+    height: 100vh;
+    height: 100dvh;
+    margin: 0 auto;
+    padding: 32px;
+  }
+  .help { overflow-y: auto; padding: 4px; }
+
+  h1 {
+    margin: 0 0 12px;
+    font-size: 2rem;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  h1 mark {
+    color: inherit;
+    background: linear-gradient(transparent 55%, var(--marker) 55%, var(--marker) 92%, transparent 92%);
+  }
+  .intro { margin: 0 0 8px; color: var(--ink-soft); }
+  h2 { margin: 0 0 8px; font-size: 0.95rem; }
+
+  .prompts { display: grid; gap: 8px; margin: 0 0 24px; padding: 0; list-style: none; }
+
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .prompts button {
+    width: 100%;
+    padding: 10px 14px;
+    text-align: left;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .prompts button:hover { background: var(--marker-soft); border-color: var(--ink); }
+  .new-chat {
+    margin-bottom: 20px;
+    padding: 4px 0;
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+  #chat {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+  #chat .chat-heading h1 { margin: 0; letter-spacing: 0; }
+  #chat .chat-header p { margin: 0; color: var(--ink-soft); }
+  #chat .chat-inputs:focus-within { box-shadow: inset 0 3px 0 var(--ink); }
+
+  /* 4. Phones and narrow windows: chat first, help underneath. */
+  @media (max-width: 860px) {
+    .page { display: flex; flex-direction: column; gap: 24px; height: auto; padding: 16px; }
+    .help { display: contents; }
+    .top { order: 1; }
+    #chat { order: 2; height: 70vh; flex: none; }
+    .examples { order: 3; }
+    h1 { font-size: 1.6rem; }
+    .new-chat { margin-bottom: 0; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="help">
+    <div class="top">
+      <h1>Ask your <mark>notes</mark> and your <mark>spending</mark></h1>
+      <p class="intro">
+        For students in Singapore. Log what you spend, check it against your budget,
+        and get answers from documents you have saved. If your documents do not cover
+        something, it tells you.
+      </p>
+      <button type="button" class="new-chat" id="new-chat">Start a new chat</button>
+    </div>
+
+    <div class="examples">
+      <h2>Spending</h2>
+      <ul class="prompts">
+        <li><button type="button">I spent 6.50 on kopi at Ya Kun today</button></li>
+        <li><button type="button">What should I cut back on in October 2026?</button></li>
+      </ul>
+
+      <h2>Saved documents</h2>
+      <ul class="prompts">
+        <li><button type="button">What does my fee schedule say about late registration?</button></li>
+      </ul>
+
+      <h2>Both at once</h2>
+      <ul class="prompts">
+        <li><button type="button">What is the late registration fee, and how much did I spend on transport in October 2026?</button></li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="chat"></div>
+</main>
+
+<script type="module">
+  import { createChat } from "https://cdn.jsdelivr.net/npm/@n8n/chat@1.41.4/dist/chat.bundle.es.js";
+
+  createChat({
+    webhookUrl: "https://agenticflows.tokencraze.org/webhook/4a0c5e57-caae-498b-876c-59ed3aeab770/chat",   // CA2 Hub
+    target: "#chat",
+    mode: "fullscreen",
+    initialMessages: ["Tell me what you spent, or ask about your spending or saved documents."],
+    i18n: {
+      en: {
+        title: "Notes and Spending Assistant",
+        subtitle: "Spending totals come from your sheet. Document answers name their source.",
+        inputPlaceholder: "Type a message",
+        getStarted: "New chat",
+        footer: ""
+      }
+    }
+  });
+
+  // Clicking an example puts it in the box. Nothing is sent until you press send.
+  document.querySelectorAll(".prompts button").forEach((button) => {
+    button.addEventListener("click", () => {
+      const box = document.querySelector("#chat textarea");
+      if (!box) return;
+      box.value = button.textContent;
+      box.dispatchEvent(new Event("input", { bubbles: true }));
+      box.focus();
+      document.querySelector("#chat").scrollIntoView({ block: "nearest" });
+    });
+  });
+
+  // A new chat forgets the old conversation by dropping its saved id.
+  document.querySelector("#new-chat").addEventListener("click", () => {
+    localStorage.removeItem("n8n-chat/sessionId");
+    location.reload();
+  });
+</script>
+</body>
+</html>
